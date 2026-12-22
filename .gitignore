@@ -1,3 +1,14 @@
-"firebase_config.json" 
-"*.pkl" 
-"__pycache__/" 
+# Local credentials and environment settings
+firebase_config.json
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Newly generated model artifacts
+*.pkl
