@@ -1,106 +1,56 @@
-# 🎓 Scholarship Predictor: Intelligent Scholarship Recommender using TensorFlow
+# Scholarship prediction with TensorFlow
 
-An AI-powered web application that predicts a student's eligibility for scholarships based on academic, extracurricular, and financial data.  
-Built using **Python (Flask)** and **TensorFlow**, the system automates scholarship selection with fairness, transparency, and accuracy.
+A Flask prototype combines two workflows. Students can enter an academic and financial profile to get a model prediction, or browse scholarship listings collected separately with Selenium and stored in Cloud Firestore.
 
----
+[Prediction form](templates/prediction.html) · [Flask application](app.py) · [Training notebooks](Models/) · [Listing collector](scraper.py)
 
-## 📘 Overview
-The **Scholarship Predictor** project aims to eliminate manual bias in scholarship selection by leveraging **Machine Learning (ML)** and **Deep Learning (DL)**.  
-Traditional evaluations often depend on subjective judgment — this system introduces a **data-driven**, **automated**, and **scalable** approach to decision-making.
+## How the application works
 
----
+```mermaid
+flowchart TD
+  A[Student form] --> B[Encode and scale inputs]
+  B --> C[TensorFlow inference]
+  C --> D[Decode predicted class]
+  D --> E[Prediction page]
+  F[Selenium collector] --> G[(Cloud Firestore)]
+  G --> H[Scholarship listings page]
+```
 
-## 🚀 Key Features
+**Prediction.** The Flask route `POST /predict` converts numeric fields such as GPA, school percentages and family income, encodes categorical features and applies the stored scaler. The Keras model returns class scores. The application selects the highest score and decodes its label.
 
-- 🔍 **Scholarship Eligibility Prediction** using trained ML/DL models  
-- 💻 **User-Friendly Web Interface** built with HTML, CSS, and JavaScript  
-- 🔐 **Firebase Authentication** for secure login and registration  
-- 📡 **Dynamic Scholarship Updates** via web scraping (BeautifulSoup)  
-- 🌐 **Remote Access & Deployment** through Ngrok / cloud servers  
-- 🧠 **Bias-Reduction Mechanisms** for fair and equitable evaluation  
+**Listings.** The collector writes scholarship records to the Firestore collection `scholarship`. The route `/scholarships.html` reads that collection. The prediction endpoint uses the trained model independently of these listings.
 
----
+## Explore the model
 
-## 🏗️ System Architecture
+| File | Purpose |
+| --- | --- |
+| [Model notebook](Models/Model.ipynb) and [second notebook](Models/My_Model.ipynb) | Training experiments |
+| [Training data](Models/Data.csv) | Input for model development |
+| `my_model.h5` | TensorFlow model used by the prediction endpoint |
+| `scaler_tensorflow.pkl` and `label_encoder.pkl` | Input scaling and class decoding |
+| `model.pkl` | Additional artifact loaded at startup |
 
-### 🖥️ Frontend
-- HTML, CSS, JavaScript  
-- Responsive and intuitive design  
-- Pages: Home, About, Prediction, Scholarships, Login, Signup
+## Local setup
 
-### ⚙️ Backend
-- Python Flask handles requests and integrates ML models  
-- Real-time predictions via TensorFlow model  
-- Web scraping module for scholarship data retrieval
+This version contains machine-specific Windows paths. Configure them before running the app.
 
-### 💾 Database
-- Firebase for user authentication and data management  
-- Trained ML models stored as `.pkl` and `.h5` files for inference
+```bash
+git clone https://github.com/Harshhh791/Scholarship-Prediction-using-Tensorflow.git
+cd Scholarship-Prediction-using-Tensorflow
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install flask tensorflow pandas numpy joblib scikit-learn imbalanced-learn firebase-admin
+```
 
----
+In Windows PowerShell use `.venv\Scripts\Activate.ps1` for activation. Dependencies are unpinned. Serialized models may require the library versions used during training.
 
-## 🧩 Technologies Used
+1. In your local copy of [app.py](app.py), set the model, scaler and encoder paths to the corresponding files in the repository. Only load trusted artifacts.
+2. Configure a development Firebase project with Firestore. Point `FIREBASE_CONFIG_PATH` to a service account file **outside the repository**. The app initializes Firebase at startup.
+3. For a loopback-only development server, run `python -m flask --app app run --host 127.0.0.1`. Open the [prediction page](http://127.0.0.1:5000/prediction.html) and try a synthetic student record.
+4. To explore listing collection separately, install `selenium` and `schedule`, configure the local credential and browser driver paths in [scraper.py](scraper.py), and use a trusted driver compatible with your browser. Review the target site's access rules before running the scheduled collector.
 
-| Component | Technology |
-|------------|-------------|
-| **Frontend** | HTML, CSS, JavaScript |
-| **Backend** | Python (Flask) |
-| **Machine Learning** | TensorFlow, Keras, Scikit-learn |
-| **Database** | Firebase |
-| **Web Scraping** | BeautifulSoup |
-| **Deployment** | Ngrok / Cloud Hosting |
+## Limitations
 
----
+The predicted label is an experimental estimate. Scholarship providers determine eligibility. The repository does not establish fairness across groups or real-world decision accuracy. Before deployment, validate the model against current eligibility criteria and evaluate error rates across relevant groups.
 
-## ⚙️ Methodology
-
-1. **Data Collection & Preprocessing**
-   - One-Hot Encoding, Feature Scaling, and Imbalanced Data Handling  
-2. **Feature Engineering**
-   - Key attributes: GPA, CGPA, Financial Need, Extracurriculars, Essay Score  
-3. **Model Training**
-   - Tested: Logistic Regression, SVM, Random Forest  
-   - Final Model: Deep Neural Network (TensorFlow)  
-4. **Integration**
-   - Model integrated with Flask backend for real-time use  
-5. **Evaluation**
-   - Metrics: Accuracy, Precision, Recall, and F1-score  
-
----
-
-## 🧪 Results
-
-✅ Achieved **high prediction accuracy** using TensorFlow  
-✅ Reduced human bias and manual processing time  
-✅ Enabled **instant, explainable scholarship eligibility predictions**  
-✅ Delivered a transparent and fair evaluation system  
-
----
-
-## 🔮 Future Scope
-
-- 🌍 Extend system to multiple universities and global datasets  
-- 🧾 Integrate **NLP models** for analyzing essays & recommendation letters  
-- 🤖 Implement **Explainable AI (SHAP/LIME)** for decision transparency  
-- 🗣️ Add **multilingual support** for international applicants  
-- ☁️ Deploy on **cloud platforms** (AWS, GCP, or Azure) for scalability  
-
----
-
-## 🛠️ Setup Instructions
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Harshhh791/final-year-project.git
-   cd Scholarship_Prediction
-   pip install -r requirements.txt
-   python app.py
-   http://127.0.0.1:5000/
-
-
-👨‍💻 Author
-
-Harsh Jethwa
-🎓 Bachelor of Science in Information Technology
-📍 Narsee Monjee College of Commerce and Economics
+**Author** [Harsh Jethwa](https://github.com/Harshhh791) · Narsee Monjee College of Commerce and Economics
